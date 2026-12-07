@@ -87,7 +87,7 @@ export default function ProductCard({
         <button type="button" className="product-preview-button" aria-label={`Giữ để xem ${product.name}`} {...preview.detailsHold} onClick={event => event.preventDefault()}><FiZoomIn aria-hidden="true" /> Giữ để xem</button>
         <div className="product-card__bottom">
           <div className="product-card__price">
-            <strong>{price.format(product.price)}</strong>
+            <strong>{product.priceAvailable === false ? "Giá đang cập nhật" : price.format(product.price)}</strong>
             {discountPercent !== null && product.compareAtPrice !== undefined ? (
               <del
                 aria-label={`Giá gốc ${price.format(product.compareAtPrice)}`}
@@ -99,8 +99,9 @@ export default function ProductCard({
           <button
             type="button"
             className="icon-button icon-button--add"
-            onClick={() => addToCart(product.id)}
-            aria-label={`Thêm ${product.name} vào giỏ`}
+            disabled={product.priceAvailable === false}
+            onClick={() => { if (product.priceAvailable !== false) addToCart(product.id); }}
+            aria-label={product.priceAvailable === false ? `Giá ${product.name} đang cập nhật` : `Thêm ${product.name} vào giỏ`}
           >
             <FiPlus aria-hidden="true" />
           </button>

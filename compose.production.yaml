@@ -1,0 +1,22 @@
+services:
+  picare-capitano-client:
+    image: ${CAPITANO_IMAGE:?Set the approved GHCR image digest}
+    restart: unless-stopped
+    expose:
+      - "80"
+    networks:
+      - web_network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+networks:
+  web_network:
+    external: true

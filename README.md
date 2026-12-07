@@ -9,7 +9,7 @@ Website giới thiệu sản phẩm chăm sóc răng miệng Pasta del Capitano 
 - Trang chi tiết có ảnh, giá, dung tích, thành phần và nút thêm vào giỏ.
 - Giỏ hàng lưu trên trình duyệt bằng Jotai và `localStorage`.
 - Trang thanh toán là bản xem trước giao diện. Việc tạo đơn và thanh toán thật thuộc giai đoạn sau.
-- Storefront dùng catalog local khi chưa cấu hình CMS hoặc khi CMS gặp lỗi và chưa có dữ liệu đã tải. Trang Tin tức có sẵn ba chuyên mục; bài viết mẫu chỉ có khi chạy môi trường phát triển.
+- Storefront dùng catalog local khi chưa cấu hình CMS. Nếu CMS gặp lỗi lần đầu, trang báo lỗi và cho thử lại; không thay dữ liệu production bằng catalog local. Nếu đã tải thành công, trang giữ dữ liệu CMS gần nhất khi mất kết nối. Trang Tin tức có sẵn ba chuyên mục; bài viết mẫu chỉ có khi chạy môi trường phát triển.
 
 ## Công nghệ
 
@@ -94,4 +94,6 @@ Dữ liệu ưu đãi mẫu không chạy khi đã kết nối CMS hoặc trong 
 
 - [Capitano Brand Guideline 2026](./Capitano_Brand_Guideline_2026.pdf) là tài liệu tham chiếu nội bộ cho logo, màu sắc và bố cục.
 - Giữ repo GitHub ở chế độ **Private** để quản lý mã nguồn cùng tài liệu nội bộ. Repo GitHub và môi trường chạy website được thiết lập riêng.
-- Workflow VPS hiện chạy thủ công. Trước khi dùng cho Capitano, cần kiểm tra cấu hình image, môi trường và secrets của dự án.
+- Workflow build chạy lint, test, kiểm tra env production và thử container qua `/health` cùng đường dẫn SPA. Docker image có healthcheck; `/health` trả JSON `{ "status": "ok", "app": "capitano-storefront" }`.
+- Workflow VPS chạy thủ công với digest được quản trị VPS duyệt. `compose.production.yaml` là cấu hình tham chiếu cho image đã duyệt qua biến `CAPITANO_IMAGE`, dùng mạng `web_network` có sẵn; không chạy DB/Redis trong storefront. Chứng chỉ HTTPS phải được cấu hình tại reverse proxy cho `pastadelcapitano.vn` và `www.pastadelcapitano.vn`.
+- Trước khi mở website, nạp và xuất bản header, menu, banner, sản phẩm/SKU/giá và các trang chính sách trong CMS site `capitano`. Không dùng catalog local để che nội dung CMS trống. Sản phẩm chưa có giá hiển thị “Giá đang cập nhật” và không cho mua.

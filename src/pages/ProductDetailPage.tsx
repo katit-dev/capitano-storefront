@@ -32,7 +32,7 @@ function ProductPurchase({ product }: { product: Product }) {
 
   return (
     <div className="product-detail__buy">
-      <div className="quantity-control quantity-control--large" role="group" aria-label="Số lượng">
+      {product.priceAvailable !== false && <div className="quantity-control quantity-control--large" role="group" aria-label="Số lượng">
         <button
           type="button"
           onClick={() => setQuantity(current => Math.max(1, current - 1))}
@@ -49,13 +49,14 @@ function ProductPurchase({ product }: { product: Product }) {
         >
           <FiPlus aria-hidden="true" />
         </button>
-      </div>
+      </div>}
       <button
         className="button button--primary button--buy"
         type="button"
-        onClick={() => addToCart(product.id, quantity)}
+        disabled={product.priceAvailable === false}
+        onClick={() => { if (product.priceAvailable !== false) addToCart(product.id, quantity); }}
       >
-        Thêm vào giỏ · {price.format(product.price * quantity)}
+        {product.priceAvailable === false ? "Giá đang cập nhật" : `Thêm vào giỏ · ${price.format(product.price * quantity)}`}
       </button>
     </div>
   );
@@ -119,7 +120,7 @@ export default function ProductDetailPage() {
           <h1>{product.name}</h1>
           {summary && <p className="product-detail__subtitle">{summary}</p>}
           <div className="product-detail__price">
-            <strong>{price.format(product.price)}</strong>
+            <strong>{product.priceAvailable === false ? "Giá đang cập nhật" : price.format(product.price)}</strong>
             {discountPercent !== null && product.compareAtPrice !== undefined ? (
               <del
                 aria-label={`Giá gốc ${price.format(product.compareAtPrice)}`}

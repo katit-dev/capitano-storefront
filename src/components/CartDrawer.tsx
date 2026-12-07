@@ -25,7 +25,7 @@ export default function CartDrawer() {
   const remove = useSetAtom(removeFromCartAtom);
   const detailedItems = items.flatMap((item) => {
     const product = (catalog.data || []).find((candidate) => candidate.id === item.productId);
-    return product ? [{ ...item, product }] : [];
+    return product && product.priceAvailable !== false ? [{ ...item, product }] : [];
   });
   const subtotal = detailedItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
 

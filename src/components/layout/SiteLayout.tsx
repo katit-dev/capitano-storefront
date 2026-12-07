@@ -12,7 +12,7 @@ import ContentPreviewPopup from "@/components/ContentPreviewPopup";
 import { contentPreviewAtom } from "@/stores/contentPreviewStore";
 import { CONTACT } from "@/config/contact";
 import { PATHS } from "@/config/paths";
-import { capitanoAnnouncement, capitanoContent, capitanoNewsMenu } from "@/data/capitano-catalog";
+import { capitanoAnnouncement, capitanoNewsMenu } from "@/data/capitano-catalog";
 import { cartItemsAtom, cartDrawerOpenAtom } from "@/stores/cartStore";
 
 import { useCmsContent, useRestartLocalFlashSale, menuTree, recordSiteVisit } from "@/hooks/data/useCmsContent";
@@ -25,10 +25,9 @@ export default function SiteLayout() {
   const restartLocalFlashSale = useRestartLocalFlashSale();
   const content = cms.data?.content;
   const header = content?.header;
-  const showLocalHeader = !previewEnabled && !content;
-  const localHeader = cms.isLocal || showLocalHeader;
-  const announcement = (showLocalHeader ? capitanoContent : content)?.announcement;
-  const navigation = menuTree(showLocalHeader ? capitanoContent.menu : content?.menu || []);
+  const localHeader = cms.isLocal;
+  const announcement = content?.announcement;
+  const navigation = menuTree(content?.menu || []);
   if (!previewEnabled && !localHeader) {
     const [news] = menuTree(capitanoNewsMenu);
     const newsIndex = navigation.findIndex(item =>
@@ -63,12 +62,13 @@ export default function SiteLayout() {
   const cartOpen = useAtomValue(cartDrawerOpenAtom);
   const contentPreview = useAtomValue(contentPreviewAtom);
   const setCartOpen = useSetAtom(cartDrawerOpenAtom);
+  const contentReady = Boolean(content);
 
   useEffect(() => {
     const section = location.hash ? document.getElementById(location.hash.slice(1)) : null;
     if (section) section.scrollIntoView({ behavior: "instant", block: "start" });
     else window.scrollTo({ top: 0, behavior: "instant" });
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, contentReady]);
 
   useEffect(() => {
     if (menuOpen && !menuRef.current?.open) menuRef.current?.showModal();
@@ -107,7 +107,7 @@ export default function SiteLayout() {
           </span>
         </div>
       )}
-      {(header || showLocalHeader) && <header className={localHeader ? "site-header site-header--local" : "site-header"} data-template-fixed="site-header">
+      {header && <header className={localHeader ? "site-header site-header--local" : "site-header"} data-template-fixed="site-header">
         <div className="site-header__inner container-wide">
           <button className="header-action header-action--menu" type="button" onClick={() => setMenuOpen(true)} aria-label="Mở menu" aria-expanded={menuOpen} aria-controls="mobile-navigation-dialog"><FiMenu /></button>
           <SiteNavigation items={navigation} />

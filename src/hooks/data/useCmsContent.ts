@@ -19,7 +19,7 @@ export type CmsItem = {
   startsAt?: string; endsAt?: string; showCountdown?: boolean; showAfterEnd?: boolean;
 };
 export type CatalogType = { id: string; code: string; slug?: string; name: string };
-export type CatalogVariant = { id: string; sku: string; name: string; packaging?: string; unitVolume?: number | string | null; volumeUnit?: string | null; listPrice: number | string; sellingPrice: number | string; flashPrice?: number | string; flashStartsAt?: string; flashEndsAt?: string };
+export type CatalogVariant = { id: string; sku: string; name: string; packaging?: string; unitVolume?: number | string | null; volumeUnit?: string | null; listPrice: number | string | null; sellingPrice: number | string | null; flashPrice?: number | string; flashStartsAt?: string; flashEndsAt?: string };
 export type CatalogProduct = {
   id: string; code: string; slug: string; name: string; shortName?: string; categoryId?: string;
   productLineId?: string; description?: string; overview?: string; suitableSkinTypes?: string; careNeeds?: string[]; keyIngredients?: string;
@@ -117,11 +117,13 @@ export function useCmsContent(page: "home" | "shop") {
     refetchOnWindowFocus: true,
   });
 
-  const isLocal = !previewEnabled && (!cmsEnabled || (query.isError && !query.data));
+  const isLocal = !previewEnabled && !cmsEnabled;
   useFlashPriceUpdates(previewEnabled ? undefined : (isLocal ? localData : query.data)?.content.products);
 
-  if (previewEnabled && preview) {
-    return { ...query, data: { content: preview.content }, isPending: false, isLoading: false, isError: false, isLocal: false };
+  if (previewEnabled) {
+    return preview
+      ? { ...query, data: { content: preview.content }, isPending: false, isLoading: false, isError: false, isLocal: false }
+      : { ...query, data: undefined, isPending: true, isLoading: true, isError: false, isLocal: false };
   }
   if (isLocal) {
     return { ...query, data: localData, isPending: false, isLoading: false, isError: false, isLocal: true };

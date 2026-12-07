@@ -18,6 +18,7 @@ export interface Product {
   overview?: string;
   volume: string;
   price: number;
+  priceAvailable?: boolean;
   isFlashSale?: boolean;
   isFeatured?: boolean;
   isBestSeller?: boolean;
